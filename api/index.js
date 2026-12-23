@@ -323,7 +323,7 @@ async function loadSchema(force = false) {
              ORDER BY c.relname, k.ord`),
     query(`SELECT p.proname AS name, p.proretset, t.typname AS ret_typname,
                   t.typtype AS ret_typtype, p.proargnames, p.proargmodes,
-                  CASE WHEN p.pronargtypes = 0 THEN '{}'::text[]
+                  CASE WHEN p.proargtypes = 0 THEN '{}'::text[]
                        ELSE ARRAY(SELECT format_type(x, NULL)
                                     FROM unnest(string_to_array(p.proargtypes::text, ' ')::oid[]) AS x)
                   END AS arg_types
