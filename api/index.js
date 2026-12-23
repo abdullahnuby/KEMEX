@@ -1538,7 +1538,7 @@ function checkApiKey(req) {
 async function route(req) {
   const url = new URL(req.url || '/', 'http://kemex.local')
   let pathname = url.searchParams.get('__path') || url.pathname
-  url.searchParams.delete('__path')
+  url.searchParams.delete('__path'); url.searchParams.delete('path')
   if (pathname.startsWith('/api/')) pathname = pathname.slice(4)
   else if (pathname === '/api') pathname = '/'
   const segments = pathname.split('/').filter(Boolean).map((s) => {
