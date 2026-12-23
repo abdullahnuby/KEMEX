@@ -1571,6 +1571,22 @@ async function route(req) {
     && rest[0] === 'object' && rest[1] !== 'sign'
   const jsonBody = isStorageUpload ? {} : parseJsonBody(rawBody)
 
+  // Guest demo account: read-only. Writes, RPC mutations, storage uploads
+  // and admin functions are rejected server-side regardless of the UI.
+  const GUEST_EMAIL = 'guest@kemex.local'
+  const bearer = String(req.headers?.authorization || '').replace(/^Bearer\s+/i, '')
+  let guestClaims = null
+  try { guestClaims = bearer ? verifyJwt(bearer) : null } catch { guestClaims = null }
+  const isGuest = guestClaims?.email === GUEST_EMAIL
+  if (isGuest) {
+    const readOnlyRpc = service === 'rest' && rest[0] === 'rpc' && ['trip_vehicle_info'].includes(rest[1])
+    const storageSign = service === 'storage' && rest[0] === 'object' && rest[1] === 'sign'
+    const authRead = service === 'auth' && (req.method === 'GET' || rest[0] === 'token' || rest[0] === 'logout')
+    if (!['GET', 'HEAD'].includes(req.method) && !readOnlyRpc && !storageSign && !authRead) {
+      throw restError(403, 'KEMEX_GUEST_READ_ONLY', 'وضع الزائر للعرض فقط، التعديل غير متاح.')
+    }
+  }
+
   if (service === 'auth') return handleAuth(req, url, jsonBody, rest)
 
   if (service === 'rest') {

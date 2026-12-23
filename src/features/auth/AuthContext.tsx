@@ -28,7 +28,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true
     if (!repository.isRemote()) { setLoading(false); return }
-    repository.getCurrentUser().then(current => {
+    repository.getCurrentUser().then(async current => {
+      if (!active) return
+      // Guest demo: open the full program read-only without a login screen.
+      // The API rejects every write for this account server-side.
+      if (!current) {
+        try { current = await repository.signIn('guest@kemex.local', 'KemexGuest@2026') } catch { current = null }
+      }
       if (!active) return
       setUser(current)
       if (current) {
