@@ -1,12 +1,1 @@
-{
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
-  "headers": [{
-    "source": "/(.*)",
-    "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-      { "key": "X-Frame-Options", "value": "DENY" },
-      { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
-    ]
-  }]
-}
+{"headers":[{"headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"X-Frame-Options","value":"DENY"},{"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=()"}],"source":"/(.*)"}],"rewrites":[{"destination":"/api/auth/v1/:path*","source":"/auth/v1/:path*"},{"destination":"/api/rest/v1/:path*","source":"/rest/v1/:path*"},{"destination":"/api/storage/v1/:path*","source":"/storage/v1/:path*"},{"destination":"/api/functions/v1/:path*","source":"/functions/v1/:path*"},{"destination":"/api/realtime/v1/:path*","source":"/realtime/v1/:path*"},{"destination":"/index.html","source":"/(.*)"}]}
