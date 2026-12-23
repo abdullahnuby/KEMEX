@@ -45,7 +45,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem(SESSION_KEY)
       }
       setLoading(false)
-    }).catch(reason => {
+    }).catch(async reason => {
+      if (!active) return
+      // Session check failed (e.g. no stored session): still try the
+      // read-only guest account before showing the login screen.
+      try {
+        const guest = await repository.signIn('guest@kemex.local', 'KemexGuest@2026')
+        if (!active) return
+        repository.setAuditActor(guest)
+        setUser(guest)
+        localStorage.setItem(SESSION_KEY, JSON.stringify(guest))
+        setLoading(false)
+        return
+      } catch { /* fall through to login screen */ }
       if (!active) return
       setUser(null)
       setLoading(false)

@@ -31,7 +31,9 @@ export class TfmsRepository implements Repository {
   async getCurrentUser(): Promise<User | null> {
     const db = requireSupabase()
     const { data, error: authError } = await db.auth.getUser()
-    if (authError) throw authError
+    // No session is a normal signed-out state, not a failure: return null so
+    // the caller can fall through to the read-only guest sign-in.
+    if (authError) return null
     const authUser = data.user
     if (!authUser) return null
 
